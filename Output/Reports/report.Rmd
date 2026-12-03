@@ -84,7 +84,7 @@ Start filling in the log sheet on ctmax_assay.html for which water bath and ther
 ### Mortality Data
 
 ```{r}
-
+# add proportional mortality column with number dead/total. Plot x axis as MP treatment, y axis as proportional mortality, and color plot according to diet. 
 surv_data |> 
   mutate(prop_mortality = num_dead /total) |> 
   ggplot(aes(x = MP_treatment, y = prop_mortality, fill = diet)) + 
@@ -99,6 +99,7 @@ surv_data |>
 ```
 
 ```{r mortality-summary}
+# add proportional mortality column with number dead/total. Group by treatment code, MP treatment, and diet. Calaculate average mortality for each group. Display the data to two decimals. 
 surv_data |> 
   mutate(prop_mortality = num_dead /total)  %>% 
   group_by(treatment_code, MP_treatment, diet) %>% 
@@ -131,7 +132,7 @@ emmeans(model, ~ MP_treatment * diet, type = "response") |> plot()
 ### Thermal Limit Data
 
 ```{r}
-
+# Plot ctmax data. Set x axis MP treatment, y axis ctmax, and color by diet. Create the box plots and separate diet groups side by side. Display individual ctmax temps with boxplot. Label x axis treatment and y axis CTmax with temp as celcius. Apply a theme and set legent to the right.
 ctmax_data |> 
   ggplot(aes(x = MP_treatment, y = ctmax_c, fill = diet)) + 
   geom_boxplot(position = position_dodge(width = 0.75)) + 
@@ -144,6 +145,7 @@ ctmax_data |>
 ```
 
 ```{r ctmax-summary}
+# Group data by group id MP treatment and diet. Calculate the mean ctmax for each treatment and diet group. Display results rounded to 2 decimals. 
 ctmax_data %>% 
   group_by(group_id, MP_treatment, diet) %>% 
   summarize(mean_ctmax=mean(ctmax_c)) %>% 
@@ -151,7 +153,7 @@ ctmax_data %>%
 ```
 
 ```{r}
-
+# Use ctmax data and filter to only include the group id control and fed. Make x axis experiment date and y axis ctmax. Display ctmax measurements as points in a scatterplot. 
 ctmax_data |> 
   filter(group_id == "Control - Fed") |> 
   ggplot(aes(x = experiment_date, y = ctmax_c)) + 
@@ -160,7 +162,7 @@ ctmax_data |>
 ```
 
 ```{r}
-
+# Do a linear mixed effects model using ctmax data. Test effects of MP and diet on ctmax. Experimental dates and file source? Use a type III Anova to determine significance of the mixed effects model. 
 ctmax.model = lmer(data = ctmax_data, 
                    ctmax_c ~ MP_treatment * diet + (1|experiment_date/file_source))
 
