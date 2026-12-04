@@ -51,6 +51,19 @@ knitr::opts_chunk$set(
 
 - Annotate non model chunks
 
+  | Stat | Done |
+  |------------------------------------|------------------------------------|
+  | Mean ctmax | Done |
+  | ctmax standard error | Done |
+  | Overall sample size of ctmax | Done |
+  |  Experimental replicates | Can manually enter =5 |
+  | Average \# of individuals per experimental replicate |  |
+  | mean survival | Done |
+  | survival range | Done |
+  | Overall sample of survival | Done |
+
+  : Summary Stats to Calculate
+
 ## Background
 
 Microplastics are a growing concern in the world today. Microplastics are 5mm or less in size and vary in shape and in composition (e.g. polyethylene, polypropylene, etc). The amount of these microplastics has been increasing over the years (Reddy and Lau, 2020), but not much is known about their long term effects on living organisms. Microplastics have been observed to acquire microbial biofilms under natural conditions (Ballesté et al., 2024).
@@ -103,7 +116,9 @@ surv_data |>
 surv_data |> 
   mutate(prop_mortality = num_dead /total)  %>% 
   group_by(treatment_code, MP_treatment, diet) %>% 
-  summarize(mean_mortality=mean(prop_mortality)) %>% 
+  summarize(mean_mortality=mean(prop_mortality),
+            range_mortality=max(prop_mortality)-min(prop_mortality),
+            n=n())%>% #calculates sample size
   knitr::kable(digits=2)
   
 ```
@@ -147,8 +162,10 @@ ctmax_data |>
 ```{r ctmax-summary}
 # Group data by group id MP treatment and diet. Calculate the mean ctmax for each treatment and diet group. Display results rounded to 2 decimals. 
 ctmax_data %>% 
-  group_by(group_id, MP_treatment, diet) %>% 
-  summarize(mean_ctmax=mean(ctmax_c)) %>% 
+  group_by(MP_treatment, diet) %>% 
+  summarize(mean_ctmax=mean(ctmax_c),
+            se_ctmax=sd(ctmax_c)/sqrt(n()),
+            overall_n=n()) %>% 
   knitr::kable(digits=2)
 ```
 
