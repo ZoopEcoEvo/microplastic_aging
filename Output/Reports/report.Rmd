@@ -52,11 +52,11 @@ knitr::opts_chunk$set(
 - Annotate non model chunks
 
   | Stat | Done |
-  |------------------------------------|------------------------------------|
+  |----|----|
   | Mean ctmax | Done |
   | ctmax standard error | Done |
   | Overall sample size of ctmax | Done |
-  |  Experimental replicates | Can manually enter =5 |
+  | Experimental replicates | Can manually enter =5 |
   | Average \# of individuals per experimental replicate |  |
   | mean survival | Done |
   | survival range | Done |
@@ -169,6 +169,17 @@ ctmax_data %>%
   knitr::kable(digits=2)
 ```
 
+```{r ctmax-individuals}
+#CTmax data, group assay, MP treatment, and diet. Count number of individuals in each replicate. Group by MP treatment and diet. Calculate average number of individuals per replicate. Round 2 decimals.
+ctmax_data %>%
+  group_by(assay, MP_treatment, diet) %>%
+  summarize(number_individuals=n()) %>%
+  group_by(MP_treatment, diet) %>%
+  summarize(mean_individuals=mean(number_individuals)) %>%
+  knitr::kable(digits=2)
+
+```
+
 ```{r}
 # Use ctmax data and filter to only include the group id control and fed. Make x axis experiment date and y axis ctmax. Display ctmax measurements as points in a scatterplot. 
 ctmax_data |> 
@@ -176,6 +187,9 @@ ctmax_data |>
   ggplot(aes(x = experiment_date, y = ctmax_c)) + 
   geom_point()
 
+```
+
+```         
 ```
 
 ```{r}
