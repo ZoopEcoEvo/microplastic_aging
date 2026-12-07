@@ -172,7 +172,7 @@ ctmax_data %>%
 ```{r ctmax-individuals}
 #CTmax data, group assay, MP treatment, and diet. Count number of individuals in each replicate. Group by MP treatment and diet. Calculate average number of individuals per replicate. Round 2 decimals.
 ctmax_data %>%
-  group_by(assay, MP_treatment, diet) %>%
+  group_by(experiment_date, MP_treatment, diet) %>%
   summarize(number_individuals=n()) %>%
   group_by(MP_treatment, diet) %>%
   summarize(mean_individuals=mean(number_individuals)) %>%
@@ -199,4 +199,10 @@ ctmax.model = lmer(data = ctmax_data,
 
 car::Anova(ctmax.model, type = "III")
 
+```
+
+```{r}
+ctmax_data %>%
+  count(experiment_date, MP_treatment, diet) %>%
+  print(n=Inf)
 ```
