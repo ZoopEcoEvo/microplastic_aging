@@ -49,8 +49,6 @@ knitr::opts_chunk$set(
 
 - Section in background on hypothesis
 
-- Annotate non model chunks
-
   | Stat | Done |
   |----|----|
   | Mean ctmax | Done |
@@ -96,9 +94,9 @@ Start filling in the log sheet on ctmax_assay.html for which water bath and ther
 
 ### Mortality Data
 
-```{r}
+```{r proportional-mortality}
 # add proportional mortality column with number dead/total. Plot x axis as MP treatment, y axis as proportional mortality, and color plot according to diet. 
-surv_data |> 
+proportional_mortality = surv_data |> 
   mutate(prop_mortality = num_dead /total) |> 
   ggplot(aes(x = MP_treatment, y = prop_mortality, fill = diet)) + 
   geom_boxplot(position = position_dodge(width = 0.85),
@@ -113,13 +111,13 @@ surv_data |>
 
 ```{r mortality-summary}
 # add proportional mortality column with number dead/total. Group by treatment code, MP treatment, and diet. Calaculate average mortality for each group. Display the data to two decimals. 
-surv_data |> 
+mortality_summary = surv_data |> 
   mutate(prop_mortality = num_dead /total)  %>% 
   group_by(treatment_code, MP_treatment, diet) %>% 
   summarize(mean_mortality=mean(prop_mortality),
             range_mortality=max(prop_mortality)-min(prop_mortality),
-            n=n())%>% #calculates sample size
-  knitr::kable(digits=2)
+            n=n()) #calculates sample size
+  
   
 ```
 
@@ -161,22 +159,21 @@ ctmax_data |>
 
 ```{r ctmax-summary}
 # Group data by group id MP treatment and diet. Calculate the mean ctmax for each treatment and diet group. Display results rounded to 2 decimals. 
-ctmax_data %>% 
+ctmax_summary = ctmax_data %>% 
   group_by(MP_treatment, diet) %>% 
   summarize(mean_ctmax=mean(ctmax_c),
             se_ctmax=sd(ctmax_c)/sqrt(n()),
-            overall_n=n()) %>% 
-  knitr::kable(digits=2)
+            overall_n=n()) 
 ```
 
 ```{r ctmax-individuals}
 #CTmax data, group assay, MP treatment, and diet. Count number of individuals in each replicate. Group by MP treatment and diet. Calculate average number of individuals per replicate. Round 2 decimals.
-ctmax_data %>%
+ctmax_individuals = ctmax_data %>%
   group_by(experiment_date, MP_treatment, diet) %>%
   summarize(number_individuals=n()) %>%
   group_by(MP_treatment, diet) %>%
-  summarize(mean_individuals=mean(number_individuals)) %>%
-  knitr::kable(digits=2)
+  summarize(mean_individuals=mean(number_individuals)) 
+  
 
 ```
 
@@ -205,4 +202,11 @@ car::Anova(ctmax.model, type = "III")
 ctmax_data %>%
   count(experiment_date, MP_treatment, diet) %>%
   print(n=Inf)
+```
+
+```{r}
+inner_join(mortality_summary, ctmax_summary, join_by("MP_treatment", "diet")) %>%
+  inner_join(ctmax_individuals, join_by("MP_treatment", "diet")) %>%
+  select(treatment_code:range_mortality, "mortality_n"=n, mean_ctmax:overall_n, "mean_exp_n"=mean_individuals)
+
 ```
